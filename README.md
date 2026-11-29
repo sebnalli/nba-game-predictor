@@ -7,7 +7,7 @@
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
 ![Status](https://img.shields.io/badge/status-v2.3-brightgreen)
 
-Predicts NBA game winners **before tip-off** with **69.1% accuracy** on a full season the model never saw (1,071 games), on par with Vegas betting favourites (~68%) and 14 points better than always picking the home team. Trained on four seasons (4,291 games) using only pre-game information, with a strict time-based split so no future data leaks into training.
+Predicts NBA game winners **before tip-off** with **68.8% accuracy** on a full season the model never saw (1,146 games), on par with Vegas betting favourites (~68%) and 14 points better than always picking the home team. Trained on four seasons (4,600 games) using only pre-game information, with a strict time-based split so no future data leaks into training.
 
 ---
 
@@ -26,19 +26,19 @@ Predicts NBA game winners **before tip-off** with **69.1% accuracy** on a full s
 
 ## Results
 
-Tested on the full **2025-26 regular season** (1,071 games), which the model never saw during training.
+Tested on the full **2025-26 regular season** (1,146 games), which the model never saw during training.
 
 | Model | Test accuracy |
 |---|---|
-| Baseline: always pick the home team | 54.9% |
-| **Logistic regression (v2)** | **69.1%** (95% CI ≈ ±2.8%) |
-| Random forest (tuned on out-of-bag accuracy) | 64.7% |
+| Baseline: always pick the home team | 55.2% |
+| **Logistic regression (v2)** | **68.8%** (95% CI ≈ ±2.7%) |
+| Random forest, 12 features (v2.2, earlier 1,071-game test) | 64.7% |
 | Betting markets: favourite wins ([TeamRankings 2025-26](https://betiq.teamrankings.com/nba/betting-trends/win-loss-records-as-favorite/?season=2025-2026), [OddsShark since 2021](https://www.covers.com/guides/which-sport-do-betting-underdogs-win-most-often)) | ~68% |
 
 **Key takeaways**
-- **On par with Vegas.** The 95% confidence interval is about 66.3% to 71.9%, and the betting favourite's ~68% sits inside it. The model is level with the market, and the low end of the interval is still 11 points above the home-team baseline.
-- **Elo was the biggest jump.** Elo rates teams by who they beat, so a win over a strong team counts for more than a win over a weak one. Adding it took logistic regression from 64.9% to 69.1%, about 45 more games called correctly. Elo on its own already gets 68.6%.
-- **A more complex model didn't help.** A tuned random forest on the original 12 features scored 64.7%, the same as logistic regression on those features (64.9%). Better features mattered more than a fancier model.
+- **On par with Vegas.** The 95% confidence interval is about 66.1% to 71.5%, and the betting favourite's ~68% sits inside it. The model is level with the market, and the low end of the interval is still 11 points above the home-team baseline.
+- **Elo was the biggest jump.** Elo rates teams by who they beat, so a win over a strong team counts for more than a win over a weak one. Adding it took logistic regression from 64.8% to 68.8%, about 46 more games called correctly. Elo on its own already gets 68.5%.
+- **A more complex model didn't help.** A tuned random forest on the original 12 features scored 64.7%, about the same as logistic regression on those features (64.8%). Better features mattered more than a fancier model.
 - **No leakage.** Every feature, including Elo, is computed only from games played before the one being predicted.
 
 ---
@@ -51,7 +51,7 @@ nba_api  →  12,300 team-game rows  →  rolling features + Elo  →  one row p
 
 **1. Data:** every regular-season game from 2021-22 to 2025-26, pulled with [`nba_api`](https://github.com/swar/nba_api). Preseason, playoffs, All-Star and Cup final games are removed.
 
-**2. Rolling features:** possessions and ratings are derived from box scores, then averaged over each team's **previous 10 games**:
+**2. Rolling features:** possessions and ratings are derived from box scores, then averaged over each team's **previous 10 games** (starting once it has played 5):
 
 | Feature | Description |
 |---|---|
@@ -68,7 +68,7 @@ Possessions are estimated as `FGA + 0.44·FTA − OREB + TOV`. Ratings adjust fo
 
 **4. Matchups:** home and away rows are merged on `GAME_ID`, so each game has both teams' features side by side (7 × 2 = **14 inputs**). Ten international neutral-site games have no home team and are excluded.
 
-**5. Model:** scikit-learn `LogisticRegression` on standardized features, trained on 2021-22 to 2024-25 (4,291 games) and tested on 2025-26 (1,071 games).
+**5. Model:** scikit-learn `LogisticRegression` on standardized features, trained on 2021-22 to 2024-25 (4,600 games) and tested on 2025-26 (1,146 games).
 
 ---
 
@@ -87,7 +87,7 @@ The expected-win formula turns the rating gap into a win chance: equal ratings g
 
 Values follow [FiveThirtyEight's NBA Elo](https://web.archive.org/web/20240105144602/https://fivethirtyeight.com/features/how-we-calculate-nba-elo-ratings/), simplified (reset toward 1500, no home-court bonus).
 
-On its own, "higher Elo wins" gets 67.3% of test games right. Added to the 12 rolling features, it lifts logistic regression from 64.9% to **69.1%**.
+On its own, "higher Elo wins" gets 67.1% of test games right. Added to the 12 rolling features, it lifts logistic regression from 64.8% to **68.8%**.
 
 ---
 
@@ -146,7 +146,6 @@ pip install -r requirements.txt
 
 ## Next Steps
 
-- **`min_periods`** on the rolling averages, so early-season games (which already have Elo) can be predicted too.
 - **Move the pipeline into `src/`** so the whole project runs with one command instead of notebooks in order.
 - **Live 2026-27 predictions** for upcoming games.
 
@@ -154,9 +153,9 @@ pip install -r requirements.txt
 
 ## Limitations
 
-- **Early-season games are skipped.** The rolling features need 10 games of history, so roughly the first three weeks of each season (~12% of games) aren't predicted, even though Elo is available for them.
+- **Early-season games are skipped.** The rolling features need 5 games of history, so each season's first couple of weeks (~7% of games) aren't predicted, even though Elo is available for them.
 - **No injury or player data.** The model doesn't know when a star is sitting out or a team has made a trade. Elo and the rolling averages only catch up after the results change.
-- **One test season.** 69.1% comes from a single season of 1,071 games, so it carries about a ±2.8% margin.
+- **One test season.** 68.8% comes from a single season of 1,146 games, so it carries about a ±2.7% margin.
 
 ---
 
