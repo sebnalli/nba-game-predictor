@@ -36,3 +36,8 @@ def expected_win(home_elo, away_elo):
     """Chance the home team wins, from the two ratings."""
     return 1 / (1 + 10 ** ((away_elo - home_elo) / SCALE))
 
+def season_reset(elo):
+    """Pull every rating back toward the average at the start of a season."""
+    for team in elo:
+        elo[team] = SEASON_KEEP * elo[team] + (1 - SEASON_KEEP) * START_RATING
+
