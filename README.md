@@ -115,6 +115,8 @@ nba-game-predictor/
 │   ├── 04b_elo.ipynb           # Elo ratings, added to features.csv
 │   ├── 05_model.ipynb          # matchups, split, train, evaluate (v1 → v2.3)
 │   └── 06_random_forest.ipynb  # tuned random forest, feature importance (v2.2)
+├── src/
+│   └── elo.py                  # Elo ratings as reusable functions (same results as 04b)
 ├── data/                       # generated CSVs (gitignored)
 ├── requirements.txt
 └── README.md
