@@ -149,7 +149,7 @@ pip install -r requirements.txt
 
 ## Next Steps
 
-- **Move the pipeline into `src/`** so the whole project runs with one command instead of notebooks in order.
+- **Move the pipeline into `src/`** so the whole project runs with one command instead of notebooks in order. In progress: `elo.py` and `features.py` are done; data pull, model and a one-command `pipeline.py` are next.
 - **Live 2026-27 predictions** for upcoming games.
 
 ---
