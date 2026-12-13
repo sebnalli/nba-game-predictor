@@ -117,7 +117,8 @@ nba-game-predictor/
 │   └── 06_random_forest.ipynb  # tuned random forest, feature importance (v2.2)
 ├── src/
 │   ├── elo.py                  # Elo ratings as reusable functions (same results as 04b)
-│   └── features.py             # pre-game features as reusable functions (same results as 04)
+│   ├── features.py             # pre-game features as reusable functions (same results as 04)
+│   └── pull_data.py            # NBA API data pull (in progress)
 ├── data/                       # generated CSVs (gitignored)
 ├── requirements.txt
 └── README.md
@@ -149,7 +150,7 @@ pip install -r requirements.txt
 
 ## Next Steps
 
-- **Move the pipeline into `src/`** so the whole project runs with one command instead of notebooks in order. In progress: `elo.py` and `features.py` are done; data pull, model and a one-command `pipeline.py` are next.
+- **Move the pipeline into `src/`** so the whole project runs with one command instead of notebooks in order. In progress: `elo.py` and `features.py` are done, `pull_data.py` is started; the model and a one-command `pipeline.py` are next.
 - **Live 2026-27 predictions** for upcoming games.
 
 ---
