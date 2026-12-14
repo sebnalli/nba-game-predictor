@@ -13,3 +13,8 @@ def pull_season(season):
     """Return every team-game row for one season (all game types)."""
     finder = leaguegamefinder.LeagueGameFinder(season_nullable=season)
     return finder.get_data_frames()[0]
+
+
+def keep_regular_season(games):
+    """Keep only regular-season rows (SEASON_ID starts with 2)."""
+    return games[games['SEASON_ID'].astype(str).str.startswith('2')]
