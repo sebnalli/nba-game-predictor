@@ -1,3 +1,4 @@
+"""Pre-game Elo ratings for every team-game (same results as notebook 04b)."""
 import pandas as pd
 
 # Elo settings

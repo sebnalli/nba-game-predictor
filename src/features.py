@@ -1,3 +1,4 @@
+"""Pre-game rolling features from raw box scores (same results as notebook 04)."""
 import pandas as pd
 
 # rolling feature settings
