@@ -18,3 +18,19 @@ def pull_season(season):
 def keep_regular_season(games):
     """Keep only regular-season rows (SEASON_ID starts with 2)."""
     return games[games['SEASON_ID'].astype(str).str.startswith('2')]
+
+def pull_all_seasons():
+    """Pull every season in SEASONS and keep regular-season games only."""
+    all_seasons = []
+
+    for season in SEASONS:
+        games = pull_season(season)
+        time.sleep(PAUSE_SECONDS)
+
+        all_seasons.append(games)
+        
+    # stack the seasons into one table
+    all_games = pd.concat(all_seasons, ignore_index=True)
+
+    all_games = keep_regular_season(all_games)
+    return all_games
