@@ -167,6 +167,7 @@ pip install -r requirements.txt
 
 - [`nba_api`](https://github.com/swar/nba_api) for access to NBA Stats data
 - Possession and rating formulas follow standard basketball analytics conventions (Dean Oliver, *Basketball on Paper*)
+- Elo settings (K = 20, season reset) based on [FiveThirtyEight's NBA Elo model](https://web.archive.org/web/20240105144602/https://fivethirtyeight.com/features/how-we-calculate-nba-elo-ratings/)
 
 ---
 
