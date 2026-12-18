@@ -116,9 +116,11 @@ nba-game-predictor/
 │   ├── 05_model.ipynb          # matchups, split, train, evaluate (v1 → v2.3)
 │   └── 06_random_forest.ipynb  # tuned random forest, feature importance (v2.2)
 ├── src/
-│   ├── elo.py                  # Elo ratings as reusable functions (same results as 04b)
-│   ├── features.py             # pre-game features as reusable functions (same results as 04)
-│   └── pull_data.py            # NBA API data pull (in progress)
+│   ├── pull_data.py            # pull 5 seasons from the NBA API (same data as 02)
+│   ├── features.py             # pre-game features (same results as 04)
+│   ├── elo.py                  # Elo ratings (same results as 04b)
+│   └── model.py                # v2.3 logistic regression (same 68.8% as 05)
+├── pipeline.py                 # runs everything: pull → features → Elo → model
 ├── data/                       # generated CSVs (gitignored)
 ├── requirements.txt
 └── README.md
@@ -138,19 +140,20 @@ source venv/bin/activate        # Windows: venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-**Reproduce the results.** Data isn't stored in the repo, so run the notebooks in order:
+**Reproduce the results.** Data isn't stored in the repo, so one command pulls it and runs the whole model:
 
-1. `02_pull_seasons.ipynb` → `data/games_2021_26.csv` (about a minute of API calls)
-2. `04_features.ipynb` → `data/features.csv`
-3. `04b_elo.ipynb` → adds the `ELO` column to `data/features.csv` (run after 04, which overwrites the file, and before 05, which needs Elo)
-4. `05_model.ipynb` → trains logistic regression (v1 → v2.3) and prints test accuracy
-5. `06_random_forest.ipynb` → tunes and tests the random forest (optional)
+```bash
+python pipeline.py
+```
+
+It pulls 5 seasons from the NBA API (about a minute), saves `data/games_2021_26.csv` and `data/features.csv`, then prints the test accuracy (68.8%).
+
+The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, the random forest). They read the CSVs that `pipeline.py` saves.
 
 ---
 
 ## Next Steps
 
-- **Move the pipeline into `src/`** so the whole project runs with one command instead of notebooks in order. In progress: `elo.py` and `features.py` are done, `pull_data.py` is started; the model and a one-command `pipeline.py` are next.
 - **Live 2026-27 predictions** for upcoming games.
 
 ---
