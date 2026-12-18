@@ -33,4 +33,7 @@ def pull_all_seasons():
     all_games = pd.concat(all_seasons, ignore_index=True)
 
     all_games = keep_regular_season(all_games)
+    # the API sends SEASON_ID as text, the model compares it to a number
+    all_games['SEASON_ID'] = all_games['SEASON_ID'].astype(int)
+
     return all_games
