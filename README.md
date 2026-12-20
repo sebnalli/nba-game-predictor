@@ -155,6 +155,7 @@ The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, t
 ## Next Steps
 
 - **Live 2026-27 predictions** for upcoming games.
+- **Auto-updating:** run the pipeline daily so predictions and the season record stay current.
 
 ---
 
