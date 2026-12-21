@@ -19,5 +19,8 @@ def main():
     accuracy = run_model(games)
     print(f"Test accuracy: {accuracy:.1%}")
 
+    accuracy_now = run_model(games, 22026)
+    print(f"2026-27 so far: {accuracy_now:.1%}")
+
 if __name__ == "__main__":
     main()

@@ -9,10 +9,10 @@ FEATURES = ['ORTG_L10_HOME', 'DRTG_L10_HOME', 'REB_L10_HOME', 'WIN_L10_HOME', 'R
 TEST_SEASON = 22025
 MAX_ITER = 1000
 
-def run_model(games):
+def run_model(games, test_season=TEST_SEASON):
     """Train v2.3 and return its accuracy on the test season."""
     matchups = make_matchups(games)
-    X_train, X_test, y_train, y_test = split_train_test(matchups)
+    X_train, X_test, y_train, y_test = split_train_test(matchups, test_season)
     scaler, model = train_model(X_train, y_train)
     
     return evaluate(scaler, model, X_test, y_test)
@@ -28,7 +28,7 @@ def make_matchups(games):
     return matchups
 
 
-def split_train_test(matchups):
+def split_train_test(matchups, test_season):
     """Split games into a training set and the test season."""
 
     # Target (y): 1 if the home team won, 0 if it lost
@@ -38,11 +38,14 @@ def split_train_test(matchups):
     X = matchups[FEATURES]
 
     # True for games in the test season
-    test_mask = matchups['SEASON_ID_HOME'] == TEST_SEASON
+    test_mask = matchups['SEASON_ID_HOME'] == test_season
 
-    # Train on 2021-22 to 2024-25, test on 2025-26
-    X_train = X[~test_mask]
-    y_train = y[~test_mask]
+    # train only on seasons before the test season, so no future games leak in
+    train_mask = matchups['SEASON_ID_HOME'] < test_season
+
+    # Train on earlier seasons, test on the test season
+    X_train = X[train_mask]
+    y_train = y[train_mask]
 
     X_test = X[test_mask]
     y_test = y[test_mask]

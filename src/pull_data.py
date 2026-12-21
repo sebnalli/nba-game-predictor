@@ -5,7 +5,7 @@ import pandas as pd
 from nba_api.stats.endpoints import leaguegamefinder
 
 # seasons pulled for training and testing
-SEASONS = ['2021-22', '2022-23', '2023-24', '2024-25', '2025-26']
+SEASONS = ['2021-22', '2022-23', '2023-24', '2024-25', '2025-26', '2026-27']
 PAUSE_SECONDS = 1  # wait between API calls so the NBA API doesn't block us
 
 
@@ -33,6 +33,10 @@ def pull_all_seasons():
     all_games = pd.concat(all_seasons, ignore_index=True)
 
     all_games = keep_regular_season(all_games)
+
+    # tonight's games have no result yet
+    all_games = all_games.dropna(subset=['WL'])
+
     # the API sends SEASON_ID as text, the model compares it to a number
     all_games['SEASON_ID'] = all_games['SEASON_ID'].astype(int)
 
