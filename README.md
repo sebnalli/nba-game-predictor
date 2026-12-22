@@ -5,7 +5,7 @@
 ![Python](https://img.shields.io/badge/Python-3.13+-3776AB?logo=python&logoColor=white)
 ![pandas](https://img.shields.io/badge/pandas-150458?logo=pandas&logoColor=white)
 ![scikit-learn](https://img.shields.io/badge/scikit--learn-F7931E?logo=scikitlearn&logoColor=white)
-![Status](https://img.shields.io/badge/status-v2.3-brightgreen)
+![Status](https://img.shields.io/badge/status-v2.0-brightgreen)
 
 Predicts NBA game winners **before tip-off** with **68.8% accuracy** on a full season the model never saw (1,146 games), on par with Vegas betting favourites (~68%) and 14 points better than always picking the home team. Trained on four seasons (4,600 games) using only pre-game information, with a strict time-based split so no future data leaks into training.
 
@@ -34,6 +34,17 @@ Tested on the full **2025-26 regular season** (1,146 games), which the model nev
 | **Logistic regression (v2)** | **68.8%** (95% CI ≈ ±2.7%) |
 | Random forest, 12 features (v2.2, earlier 1,071-game test) | 64.7% |
 | Betting markets: favourite wins ([TeamRankings 2025-26](https://betiq.teamrankings.com/nba/betting-trends/win-loss-records-as-favorite/?season=2025-2026), [OddsShark since 2021](https://www.covers.com/guides/which-sport-do-betting-underdogs-win-most-often)) | ~68% |
+
+**Live 2026-27 season**
+
+The same model (trained on 2021-22 to 2025-26) is also tested on the current season as games are played.
+
+| Season | Games | Test accuracy |
+|---|---|---|
+| 2026-27, through Dec 21 | 353 | **63.2%** (95% CI ≈ ±5.0%) |
+| 2025-26, same point in the season | 340 | 65.6% |
+
+So far it's a little behind last season's pace, but within the margin for this many games. Home teams are winning less often this season (51.8%), and the model doesn't know about injuries. The number updates each time `pipeline.py` is run.
 
 **Key takeaways**
 - **On par with Vegas.** The 95% confidence interval is about 66.1% to 71.5%, and the betting favourite's ~68% sits inside it. The model is level with the market, and the low end of the interval is still 11 points above the home-team baseline.
@@ -116,7 +127,7 @@ nba-game-predictor/
 │   ├── 05_model.ipynb          # matchups, split, train, evaluate (v1 → v2.3)
 │   └── 06_random_forest.ipynb  # tuned random forest, feature importance (v2.2)
 ├── src/
-│   ├── pull_data.py            # pull 5 seasons from the NBA API (same data as 02)
+│   ├── pull_data.py            # pull 6 seasons from the NBA API (2021-22 to 2026-27)
 │   ├── features.py             # pre-game features (same results as 04)
 │   ├── elo.py                  # Elo ratings (same results as 04b)
 │   └── model.py                # v2.3 logistic regression (same 68.8% as 05)
@@ -146,7 +157,7 @@ pip install -r requirements.txt
 python pipeline.py
 ```
 
-It pulls 5 seasons from the NBA API (about a minute), saves `data/games_2021_26.csv` and `data/features.csv`, then prints the test accuracy (68.8%).
+It pulls 6 seasons from the NBA API (about a minute), saves `data/games_2021_26.csv` and `data/features.csv`, then prints two scores: the test accuracy on 2025-26 (68.8%) and the live 2026-27 season so far.
 
 The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, the random forest). They read the CSVs that `pipeline.py` saves.
 
@@ -156,6 +167,7 @@ The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, t
 
 - **Live 2026-27 predictions** for upcoming games.
 - **Auto-updating:** run the pipeline daily so predictions and the season record stay current.
+- **Injury data (v3):** account for missing key players, using only what's known before tip-off.
 
 ---
 
