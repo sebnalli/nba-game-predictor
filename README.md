@@ -125,7 +125,8 @@ nba-game-predictor/
 │   ├── 04_features.ipynb       # ratings and 10-game rolling features
 │   ├── 04b_elo.ipynb           # Elo ratings, added to features.csv
 │   ├── 05_model.ipynb          # matchups, split, train, evaluate (v1 → v2.3)
-│   └── 06_random_forest.ipynb  # tuned random forest, feature importance (v2.2)
+│   ├── 06_random_forest.ipynb  # tuned random forest, feature importance (v2.2)
+│   └── 07_injuries.ipynb       # official injury reports + player minutes (v3, in progress)
 ├── src/
 │   ├── pull_data.py            # pull 6 seasons from the NBA API (2021-22 to 2026-27)
 │   ├── features.py             # pre-game features (same results as 04)
@@ -167,7 +168,7 @@ The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, t
 
 - **Live 2026-27 predictions** for upcoming games.
 - **Auto-updating:** run the pipeline daily so predictions and the season record stay current.
-- **Injury data (v3):** account for missing key players, using only what's known before tip-off.
+- **Injury data (v3, in progress):** account for missing key players using the NBA's official injury reports, taking each game's report from an hour before tip-off so nothing leaks. Report pulling and pre-game player minutes are working in `07_injuries.ipynb`; next is matching names and building a missing-minutes feature.
 
 ---
 
