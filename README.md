@@ -168,7 +168,7 @@ The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, t
 
 - **Live 2026-27 predictions** for upcoming games.
 - **Auto-updating:** run the pipeline daily so predictions and the season record stay current.
-- **Injury data (v3, in progress):** account for missing key players using the NBA's official injury reports, taking each game's report from an hour before tip-off so nothing leaks. Report pulling and pre-game player minutes are working in `07_injuries.ipynb`; next is matching names and building a missing-minutes feature.
+- **Injury data (v3, in progress):** account for missing key players using the NBA's official injury reports, taking each game's report from an hour before tip-off so nothing leaks. Report pulling, pre-game player minutes and report-to-nba_api name flipping are working in `07_injuries.ipynb`; next is fixing unmatched names and building a missing-minutes feature.
 
 ---
 
