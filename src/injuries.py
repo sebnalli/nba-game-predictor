@@ -8,6 +8,8 @@ from nbainjuries import injury
 import os
 from src.pull_data import SEASONS
 
+from nba_api.stats.endpoints import leaguegamefinder
+
 def get_tip_times(date):
     """Return the different tip-off times for games on one date."""
     # the noon report lists every game that day
@@ -97,6 +99,42 @@ def pull_all_injuries():
         dates = pd.to_datetime(season_games['GAME_DATE'].unique())
 
         pull_season_injuries(dates, season)
+
+def pull_season_players(season):
+    """Return every player's regular-season game rows for one season."""
+    finder = leaguegamefinder.LeagueGameFinder(season_nullable=season, player_or_team_abbreviation='P')
+    players = finder.get_data_frames()[0]
+
+    # season ids starting with 2 are regular season games so this drops preseason
+    players = players[players['SEASON_ID'].astype(str).str.startswith('2')]
+
+    return players
+
+def add_min_avg10(players):
+    """Add each player's average minutes over his last 10 games this season."""
+    players = players.sort_values(['PLAYER_ID', 'GAME_DATE'])
+
+    # resets every season so last year's minutes don't carry over
+    players['MIN_AVG10'] = players.groupby(['PLAYER_ID', 'SEASON_ID'])['MIN'].transform(lambda x: x.rolling(10, min_periods=1).mean())
+
+    return players
+
+def pull_player_minutes():
+    """Pull every player's games for all seasons, add their usual minutes and save them to a CSV."""
+    seasons = []
+
+    for season in SEASONS:
+        seasons.append(pull_season_players(season))
+        time.sleep(1)
+
+    # stack the seasons into one table
+    players = pd.concat(seasons, ignore_index=True)
+
+    # nba_api keeps accents but the injury report doesn't so strip them to match names
+    players['PLAYER_NAME'] = players['PLAYER_NAME'].str.normalize('NFKD').str.encode('ascii', errors='ignore').str.decode('ascii')
+
+    players = add_min_avg10(players)
+    players.to_csv('data/player_minutes.csv', index=False)
 
 if __name__ == "__main__":
     pull_all_injuries()
