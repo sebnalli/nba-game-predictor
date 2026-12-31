@@ -46,7 +46,16 @@ def get_day_injuries(date):
     # each tip-off time gets its own report from an hour before
     for tip_time in tip_times:
         report_time = get_report_time(date, tip_time)
-        report = injury.get_reportdata(report_time, return_df=True)
+        
+        # some old reports were never published so fall back to the one an hour earlier
+        try:
+            report = injury.get_reportdata(report_time, return_df=True)
+        except Exception:
+            try:
+                report = injury.get_reportdata(report_time - timedelta(hours=1), return_df=True)
+            except Exception:
+                print(f'no report for {report_time}')
+                continue
 
         # keep only the games starting at this time today
         tip_games = report[(report['Game Date'] == date.strftime('%m/%d/%Y')) & (report['Game Time'] == tip_time)]
@@ -61,8 +70,12 @@ def pull_season_injuries(dates, season):
     days = []
 
     for date in dates:
-        days.append(get_day_injuries(date))
         print(date)
+        # one bad day shouldn't stop a run that takes hours
+        try:
+            days.append(get_day_injuries(date))
+        except Exception:
+            print(f'failed {date}')
 
     injuries = pd.concat(days, ignore_index=True)    # stack every day into one table
     injuries.to_csv(f'data/injuries_{season}.csv', index=False)    # one file per season so a crash only loses the season it was on
