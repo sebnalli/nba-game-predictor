@@ -136,5 +136,34 @@ def pull_player_minutes():
     players = add_min_avg10(players)
     players.to_csv('data/player_minutes.csv', index=False)
 
+def flip_names(injuries):
+    """Add a PLAYER_NAME column to the injury report that matches the player_minutes table."""
+    # some rows have no player like teams that haven't submitted yet
+    injuries = injuries.dropna(subset=['Player Name']).copy()
+
+    name_parts = injuries['Player Name'].str.split(', ')
+    injuries['PLAYER_NAME'] = name_parts.str[1] + ' ' + name_parts.str[0]
+
+    return injuries
+
+def min_lost(injuries, players):
+    """Return each Out or Doubtful player with his usual minutes from his last game before that date."""
+    missing = injuries[injuries['Current Status'].isin(['Out', 'Doubtful'])].copy()
+
+    missing['DATE'] = pd.to_datetime(missing['Game Date'])
+    players['DATE'] = pd.to_datetime(players['GAME_DATE'])
+
+    # for each missing player, take MIN_AVG10 from his last game before that date
+    missing = pd.merge_asof(
+        missing.sort_values('DATE'),
+        players[['PLAYER_NAME', 'DATE', 'MIN_AVG10']].sort_values('DATE'),
+        on='DATE',
+        by='PLAYER_NAME',             # only match the same player
+        direction='backward',         # only look at earlier games
+        allow_exact_matches=False,    # skip a game on the same date
+    )
+
+    return missing
+
 if __name__ == "__main__":
     pull_all_injuries()
