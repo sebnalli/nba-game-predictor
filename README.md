@@ -131,6 +131,7 @@ nba-game-predictor/
 │   ├── pull_data.py            # pull 6 seasons from the NBA API (2021-22 to 2026-27)
 │   ├── features.py             # pre-game features (same results as 04)
 │   ├── elo.py                  # Elo ratings (same results as 04b)
+│   ├── injuries.py             # injury reports + player minutes for every season (v3, in progress)
 │   └── model.py                # v2.3 logistic regression (same 68.8% as 05)
 ├── pipeline.py                 # runs everything: pull → features → Elo → model
 ├── data/                       # generated CSVs (gitignored)
@@ -168,7 +169,7 @@ The notebooks in `notebooks/` show each step and the earlier versions (v1, v2, t
 
 - **Live 2026-27 predictions** for upcoming games.
 - **Auto-updating:** run the pipeline daily so predictions and the season record stay current.
-- **Injury data (v3, in progress):** account for missing key players using the NBA's official injury reports, taking each game's report from an hour before tip-off so nothing leaks. Report pulling, pre-game player minutes and report-to-nba_api name flipping are working in `07_injuries.ipynb`; next is fixing unmatched names and building a missing-minutes feature.
+- **Injury data (v3, in progress):** account for missing key players using the NBA's official injury reports, taking each game's report from an hour before tip-off so nothing leaks. Injury reports for all 6 seasons (~69,500 rows, only 3 game days missing) and every player's minutes are pulled with `src/injuries.py`, and injured players are matched to their usual minutes. Next is totalling missing minutes per team, joining them onto each game, and retraining.
 
 ---
 
